@@ -2,7 +2,7 @@
 
 Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. E03 adds task-local neural prediction and query selection. Cumulative transfer remains untested.
 
-[Latest development results](reports/e03-v1.md) · [E03 protocol](docs/e03-v1.md)
+[Latest development results](reports/e04-v1.md) · [E04 protocol](docs/e04-v1.md)
 
 [Plan v0.2](developmental_neural_learner_implementation_plan_v0.2.md) · [Smoke protocol](docs/smoke-v1.md) · [First report](reports/smoke-v1.md)
 
@@ -106,4 +106,24 @@ Active symbolic selection at K=128 reduced mean first-exact cost from 7.090 to 4
 
 With the 2,048-entry prefix, both policies solved only the 51 reachable cases. All 349 other cases exhausted a coordinate. The cold-start neural acquisition policy took 10.857 capped queries with symbolic prediction. Hybrid selection took 4.617, close to symbolic alone. Neither direct MLP baseline attained exact agreement. These results apply to the small online ensemble and supplied catalogue, with no prior experience, tuning or locked evaluation.
 
-E04 should first supply oracle macros and matched irrelevant controls. Compare them against primitive search with saved compute reallocated. A meaningful test needs a representation-sensitive search cost, since the precomputed E03 catalogue erases program structure.
+## E04 supplied abstractions
+
+[Protocol](docs/e04-v1.md) · [Results](reports/e04-v1.md) · [All strata](reports/e04-strata.csv) · [Curves](reports/e04-curves.csv)
+
+The isolated worker searches executable scalar expressions in increasing encoded size. Supplied macros receive shorter encodings. Calls still pay for every expanded expression node evaluated. The independent checker builds full semantic tables offline, then uses first mismatches to reconstruct candidate ranks, evaluations and call counts. E04 uses fixed input streams so differences reflect search order and resource limits.
+
+Generate the E01 vector panel first. Use the pinned NumPy environment from E03 for auditing and the standard Python 3.12 interpreter for the experiment. Choose fresh output directories.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e04.py smoke runs/vectors-example runs/smoke-e04
+.venv-e03/bin/python tests/audit_e04.py runs/vectors-example runs/smoke-e04
+# Continue only after all 64 smoke paths pass.
+python3 experiments/e04.py panel runs/vectors-example runs/panel-e04
+.venv-e03/bin/python tests/audit_e04.py runs/vectors-example runs/panel-e04
+python3 experiments/report_e04.py runs/panel-e04 runs/panel-e04
+```
+
+E04 passed its pooled development gate. On 160 M-bearing cases, the supplied M definition reduced mean observations to first exact agreement from 6.425 to 5.9625 and expanded node visits from 220,248 to 190,335. Both approaches solved all 160. The cost effect changed direction by context. M increased work by 7.2% on familiar instances and saved 25.9% when an outer rotation wrapped the motif. None of the search limits bound, so the doubled primitive allowance added no information about performance under scarcity.
+
+Giving the expanded primitive trees the same priority reproduced M's predictions and node counts exactly. The advantage here comes from which expressions the search tries first. E05 should test whether the learner can discover that priority from training evidence, including whether gains survive the cost of mining and the extra search branches on unrelated tasks. No macro was learned in E04.
