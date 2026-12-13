@@ -1,0 +1,5 @@
+# Development smoke v1
+
+Use Python 3.12 CPU, 8 unique uniform packed depth ≤1 behaviors from Random(7001).sample over lexicographic behavior triples, including trivial functions. Pair random without replacement (seeds 1001–1008) and full-domain entropy (lowest index on ties). No exploration or training. Cap each at 32 responses and the batch at 900 seconds. Stop at singleton and carry forward. Use first lexicographic consistent behavior for each prediction. Score exact vectors on all 512 inputs after each response including zero. Keep failures at 32 and report final success separately. Record partial runs, no replacements. Do not infer superiority or use any test bank.
+
+Expect 86 scalar behaviors, 16 complete trajectories, no inconsistent predictions, no repeated inputs, and identical deterministic replay. A resource limit or missing cell leaves the engineering check incomplete. Profile table reads from query selection and evidence filtering only. These exclude catalogue construction, prediction scoring, process startup and all other costs. No compute parity claim.
