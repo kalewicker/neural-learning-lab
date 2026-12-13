@@ -1,0 +1,11 @@
+seed,condition,pattern,support,gross_tokens,net_if_stored,accepted_m2
+7100,access,nxr?a??,2,4,-5,0
+7100,deprived,nxa??r?,2,8,-1,0
+7101,access,nxr?a??,3,6,-3,0
+7101,deprived,nxa??r?,3,12,3,1
+7102,access,nxr?a??,4,8,-1,0
+7102,deprived,nxa??r?,3,12,3,1
+7103,access,,0,0,-9,0
+7103,deprived,,0,0,-9,0
+7104,access,nxr?a??,4,8,-1,0
+7104,deprived,nxa??r?,2,8,-1,0

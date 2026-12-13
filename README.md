@@ -2,7 +2,7 @@
 
 Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. E03 adds task-local neural prediction and query selection. E05 tests one stage of library discovery. E06 tests neural ranking of candidate expressions with and without that library. Sustained accumulation remains untested.
 
-[Latest development results](reports/e06-v1.md) · [E06 protocol](docs/e06-v1.md)
+[Latest development results](reports/e07-v1.md) · [E07 protocol](docs/e07-v1.md)
 
 [Plan v0.2](developmental_neural_learner_implementation_plan_v0.2.md) · [Smoke protocol](docs/smoke-v1.md) · [First report](reports/smoke-v1.md)
 
@@ -173,3 +173,22 @@ E06 failed its replay gate. With the library, neural ranking used 9.3% fewer exp
 Library interference on N fell from about 54,421 extra visits with size ordering to 39,087 with neural ranking. The library's benefit on M also fell, from about 29,912 visits saved to 6,055. This pattern also appeared with shuffled targets. Adaptive inputs did not reverse the comparison. Full-stream worker CPU rose with guidance, including reordering and instrumentation. Treat these timings as implementation-specific.
 
 For E07, retain the simpler size-ordered solver as the reference. The next question is whether one discovered abstraction helps the learner discover another that transfers to a third family. The E06 result provides no basis for making neural guidance a prerequisite.
+
+## E07 two generations of discovery
+
+[Protocol](docs/e07-v1.md) · [Results](reports/e07-v1.md) · [Induction records](reports/e07-induction.csv) · [Transfer forks](reports/e07-forks.csv) · [Curves](reports/e07-curves.csv) · [Compression diagnosis](reports/e07-compression.csv)
+
+Use the audited E05 panel and E01 vectors. The solver uses the standard library, and the checker uses the E03 NumPy environment. Only library entries persist. The solver can always search for primitive reconstructions. The intervention removes a stored shortcut. It leaves the underlying function expressible.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07.py smoke runs/vectors-example runs/panel-e05 runs/smoke-e07
+.venv-e03/bin/python tests/audit_e07.py runs/vectors-example runs/panel-e05 runs/smoke-e07
+# Continue only after all 400 smoke assignments pass.
+python3 experiments/e07.py panel runs/vectors-example runs/panel-e05 runs/panel-e07
+.venv-e03/bin/python tests/audit_e07.py runs/vectors-example runs/panel-e05 runs/panel-e07
+.venv-e03/bin/python tests/diagnose_e07.py runs/panel-e07 runs/panel-e07/e07-compression.csv
+python3 experiments/report_e07.py runs/panel-e07 runs/panel-e07
+```
+
+E07 failed the causal chain gate. With four observations per mining task the M1 group accepted M2 in 0/5 orders and the deprived group in 2/5. With 32 observations both accepted it in 5/5. M2 helped on the third family, but access to M1 did not increase discovery. A post hoc reconstruction showed that M1 shortened the provisional solutions used to score compression. The learner then needed five examples to justify storing M2, versus three from primitives. This is a limitation of the current selection rule in a bounded grammar. A follow-up should separately register a comparison of compression-based nomination and validation on actual downstream search costs, retaining E07 as a failed result.
