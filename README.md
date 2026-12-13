@@ -214,3 +214,25 @@ Both new rules passed the registered comparison within the M1 group. On ten fres
 **The E07 causal gate still failed.** Under primitive scoring the deprived and empty-library groups both discovered M2 on orders 7200, 7202 and 7209. Access added 7201, 7204 and 7208. The diverse control had zero discoveries. This supports facilitation on these problems while leaving a working route through primitive reconstruction. The ten orders share task families and checkpoints.
 
 The next useful test is a separately registered comparison on fresh development families with primitive scoring fixed. Measure how often M1 changes which tasks supply correct early M2 examples, and whether the effect survives matched sham libraries across families. Keep the original zero-discovery criterion for any claim of necessity.
+
+## E07c cross-family development pilot
+
+[Registration](docs/e07c-v1.md) · [Results](reports/e07c-v1.md) · [Learning decisions](reports/e07c-decisions.csv) · [Transfer forks](reports/e07c-forks.csv)
+
+E07c varies the parent function across five families and fixes primitive-relative scoring. Each family starts with an empty library. Only an accepted six-node parent with the right behavior qualifies for the access intervention. Each comparison keeps all five input orders, including failed acquisition. The learner receives only the library and observed examples.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07c.py smoke runs/vectors-example runs/smoke-e07c
+.venv-e03/bin/python tests/audit_e07c.py runs/vectors-example runs/smoke-e07c
+# Continue only after all 200 smoke assignments pass.
+python3 experiments/e07c.py panel runs/vectors-example runs/panel-e07c
+.venv-e03/bin/python tests/audit_e07c.py runs/vectors-example runs/panel-e07c
+python3 experiments/report_e07c.py runs/panel-e07c runs/panel-e07c
+```
+
+**E07c failed both registered thresholds.** Two of five families showed recurring facilitation (four required). Only `xr?x??` passed all seven E07 checks. In that family access yielded two M2 discoveries versus zero with the sham. Native transfer took 5.225 versus 6.0625 queries. The other facilitation success, `x?sr??`, also produced an M2 discovery with an empty library.
+
+The learner solved all 400 initial mining tasks, yet stored the intended parent in only 15/25 blocks. In `srx???` and `srs???`, the intended function appeared in just three and two of 16 final mining programs respectively per order. The nominated definitions increased selection work in all ten blocks and were rejected. Both paired libraries therefore started empty. In `a?ra??` access improved transfer but discovery tied at 4/5.
+
+A useful next diagnostic would compare the learned checkpoint with a supplied correct parent and a matched sham on every family. This would separate failures to acquire M1 from failures to exploit it. A supplied parent cannot establish a learned chain.
