@@ -1,8 +1,8 @@
 # Neural Learning Lab
 
-Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. E03 adds task-local neural prediction and query selection. Cumulative transfer remains untested.
+Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. E03 adds task-local neural prediction and query selection. E05 tests one stage of library discovery. Sustained accumulation remains untested.
 
-[Latest development results](reports/e04-v1.md) · [E04 protocol](docs/e04-v1.md)
+[Latest development results](reports/e05-v1.md) · [E05 protocol](docs/e05-v1.md)
 
 [Plan v0.2](developmental_neural_learner_implementation_plan_v0.2.md) · [Smoke protocol](docs/smoke-v1.md) · [First report](reports/smoke-v1.md)
 
@@ -127,3 +127,25 @@ python3 experiments/report_e04.py runs/panel-e04 runs/panel-e04
 E04 passed its pooled development gate. On 160 M-bearing cases, the supplied M definition reduced mean observations to first exact agreement from 6.425 to 5.9625 and expanded node visits from 220,248 to 190,335. Both approaches solved all 160. The cost effect changed direction by context. M increased work by 7.2% on familiar instances and saved 25.9% when an outer rotation wrapped the motif. None of the search limits bound, so the doubled primitive allowance added no information about performance under scarcity.
 
 Giving the expanded primitive trees the same priority reproduced M's predictions and node counts exactly. The advantage here comes from which expressions the search tries first. E05 should test whether the learner can discover that priority from training evidence, including whether gains survive the cost of mining and the extra search branches on unrelated tasks. No macro was learned in E04.
+
+## E05 discovery from inferred programs
+
+[Protocol](docs/e05-v1.md) · [Results](reports/e05-v1.md) · [Proposal records](reports/e05-proposals.csv) · [All strata](reports/e05-strata.csv) · [Curves](reports/e05-curves.csv)
+
+The training subprocess receives fixed 32-response tapes. Search advances in input order. A miner replaces the leaves of six-node, three-leaf fragments with positional arguments, ranks them by compression, verifies each supporting rewrite and evaluates the leading candidate on separate cached training tasks. The learner receives no task labels, hidden programs, oracle library or private scores. The template class, grammar, mining rule and search priority are engineered. The controller creates evaluation forks in a separate process after training.
+
+Generate the E01 vector panel first. The experiment uses standard Python 3.12 and the checker uses NumPy from the E03 environment. Choose fresh output directories.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e05.py smoke runs/vectors-example runs/smoke-e05
+.venv-e03/bin/python tests/audit_e05.py runs/vectors-example runs/smoke-e05
+# Continue only after all 216 smoke assignments pass.
+python3 experiments/e05.py panel runs/vectors-example runs/panel-e05
+.venv-e03/bin/python tests/audit_e05.py runs/vectors-example runs/panel-e05
+python3 experiments/report_e05.py runs/panel-e05 runs/panel-e05
+```
+
+E05 passed the selective-transfer development gate. Across all five input orders the M-trained learner recovered `xor(rotl1(a), add(b,c))` from inferred fragments on 16 tasks. It used the definition on all 160 familiar and wrapped M cases. First exact predictions required 5.9625 observations on average versus 6.425 without the entry. Both arms consumed fixed 32-response evaluation streams. The diverse curriculum's top proposal compressed the inferred training programs, but selection rejected it in every order.
+
+The gain was conditional. On 32 related tasks, search saved about 957,000 expanded visits per order before the costs of learning. After verification and internal replay the margin was about 90,000 visits. Charging the original training searches erased the margin. On the 64-task mixed battery, the M library increased search work even before training costs. This single-stage result motivates E06's factorial test of whether a learned search guide can prioritize useful entries without imposing their full branching cost on unrelated problems. Compare against inexpensive frequency and context baselines.
