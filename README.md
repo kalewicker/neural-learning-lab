@@ -192,3 +192,25 @@ python3 experiments/report_e07.py runs/panel-e07 runs/panel-e07
 ```
 
 E07 failed the causal chain gate. With four observations per mining task the M1 group accepted M2 in 0/5 orders and the deprived group in 2/5. With 32 observations both accepted it in 5/5. M2 helped on the third family, but access to M1 did not increase discovery. A post hoc reconstruction showed that M1 shortened the provisional solutions used to score compression. The learner then needed five examples to justify storing M2, versus three from primitives. This is a limitation of the current selection rule in a bounded grammar. A follow-up should separately register a comparison of compression-based nomination and validation on actual downstream search costs, retaining E07 as a failed result.
+
+## E07b consolidation policies
+
+[Registration](docs/e07b-v1.md) · [Results](reports/e07b-v1.md) · [Decisions](reports/e07b-decisions.csv) · [Transfer forks](reports/e07b-forks.csv)
+
+Use the same E05 checkpoints and audited E07 output as above. The checker compares historical orders with E07 and independently reconstructs the new orders. Keep the original directories intact.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07b.py smoke runs/vectors-example runs/panel-e05 runs/smoke-e07b
+.venv-e03/bin/python tests/audit_e07b.py runs/vectors-example runs/panel-e05 runs/panel-e07 runs/smoke-e07b
+# Continue only after all 1,200 smoke assignments pass.
+python3 experiments/e07b.py panel runs/vectors-example runs/panel-e05 runs/panel-e07b
+.venv-e03/bin/python tests/audit_e07b.py runs/vectors-example runs/panel-e05 runs/panel-e07 runs/panel-e07b
+python3 experiments/report_e07b.py runs/panel-e07b runs/panel-e07b
+```
+
+Both new rules passed the registered comparison within the M1 group. On ten fresh input orders, M2 discovery rose from 2/10 to 6/10. All four gains came from orders with exactly four supporting tasks. Expanding M1 before scoring changes the gain on those examples from −1 to +7. Mean native C queries fell from 5.325 to 4.550 with all 160 final answers exact. Primitive scoring reached the same transfer outcomes as utility with seven candidate trials versus 18 in the access group.
+
+**The E07 causal gate still failed.** Under primitive scoring the deprived and empty-library groups both discovered M2 on orders 7200, 7202 and 7209. Access added 7201, 7204 and 7208. The diverse control had zero discoveries. This supports facilitation on these problems while leaving a working route through primitive reconstruction. The ten orders share task families and checkpoints.
+
+The next useful test is a separately registered comparison on fresh development families with primitive scoring fixed. Measure how often M1 changes which tasks supply correct early M2 examples, and whether the effect survives matched sham libraries across families. Keep the original zero-discovery criterion for any claim of necessity.
