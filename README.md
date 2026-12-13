@@ -2,7 +2,7 @@
 
 Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. Neural learning and cumulative transfer are planned.
 
-[Latest development results](reports/e01-vectors-v1.md) · [Vector protocol](docs/e01-vectors-v1.md)
+[Latest development results](reports/e02-v1.md) · [E02 protocol](docs/e02-v1.md)
 
 [Plan v0.2](developmental_neural_learner_implementation_plan_v0.2.md) · [Smoke protocol](docs/smoke-v1.md) · [First report](reports/smoke-v1.md)
 
@@ -59,4 +59,26 @@ M combines rotation and addition using XOR. N uses subtraction instead. The 16 f
 
 The audit independently reconstructs the catalogue, primitive costs, split membership, distances and query profiles. The scripts generate local development data. Raw runs are excluded from Git. No locked bank has been generated.
 
-Next, E02 should compare exact information gain and random acquisition on paired development tasks with a separate scoring-work ledger. Bounded inference, learning and transfer remain future work.
+## E02 exact acquisition
+
+[Protocol](docs/e02-v1.md) · [Audited results and curves](reports/e02-v1.md)
+
+With the full behavioral catalogue, maximum-entropy queries reduced mean time to first exact prediction from 7.194 to 4.638 observations. At five queries, 78 of 80 active trajectories and 354 of 1,280 random trajectories had exact predictions. All trajectories eventually identified the behavior. The comparison measures acquisition on this development panel under the supplied grammar.
+
+The uncached active algorithm used 510.7 times as many candidate reads through identification. A post-run inspection found that all 80 active trajectories opened with input index 101, or (1, 4, 5). Recomputing this same choice consumed 6,099,456 reads per task, 87.5% of mean selection reads. A shared first choice could reduce this cost. E02 charged it every time.
+
+To reproduce, generate and audit the E01 vector panel above, then run from the same checkout with fresh output paths.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e02.py smoke runs/vectors-example runs/smoke-e02
+python3 tests/audit_e02.py runs/vectors-example runs/smoke-e02
+# Proceed only after the 16-trajectory smoke audit passes.
+python3 experiments/e02.py panel runs/vectors-example runs/panel-e02
+python3 tests/audit_e02.py runs/vectors-example runs/panel-e02
+python3 experiments/report_e02.py runs/panel-e02
+```
+
+A separate isolated Python worker receives a public catalogue, a policy seed and charged responses. The controller stores local events and results. The independent checker verifies the policy choices, work counters, predictions and endpoints. Timings vary by machine. This development harness does not resume partial runs.
+
+E03 should test how much of the observation advantage survives bounded inference. Separate posterior truncation from scoring overhead and charge any shared precomputation. No neural training or locked evaluation has occurred.
