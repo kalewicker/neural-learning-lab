@@ -1,8 +1,8 @@
 # Neural Learning Lab
 
-Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. E03 adds task-local neural prediction and query selection. E05 tests one stage of library discovery. Sustained accumulation remains untested.
+Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. E03 adds task-local neural prediction and query selection. E05 tests one stage of library discovery. E06 tests neural ranking of candidate expressions with and without that library. Sustained accumulation remains untested.
 
-[Latest development results](reports/e05-v1.md) · [E05 protocol](docs/e05-v1.md)
+[Latest development results](reports/e06-v1.md) · [E06 protocol](docs/e06-v1.md)
 
 [Plan v0.2](developmental_neural_learner_implementation_plan_v0.2.md) · [Smoke protocol](docs/smoke-v1.md) · [First report](reports/smoke-v1.md)
 
@@ -149,3 +149,27 @@ python3 experiments/report_e05.py runs/panel-e05 runs/panel-e05
 E05 passed the selective-transfer development gate. Across all five input orders the M-trained learner recovered `xor(rotl1(a), add(b,c))` from inferred fragments on 16 tasks. It used the definition on all 160 familiar and wrapped M cases. First exact predictions required 5.9625 observations on average versus 6.425 without the entry. Both arms consumed fixed 32-response evaluation streams. The diverse curriculum's top proposal compressed the inferred training programs, but selection rejected it in every order.
 
 The gain was conditional. On 32 related tasks, search saved about 957,000 expanded visits per order before the costs of learning. After verification and internal replay the margin was about 90,000 visits. Charging the original training searches erased the margin. On the 64-task mixed battery, the M library increased search work even before training costs. This single-stage result motivates E06's factorial test of whether a learned search guide can prioritize useful entries without imposing their full branching cost on unrelated problems. Compare against inexpensive frequency and context baselines.
+
+## E06 search guidance
+
+[Protocol](docs/e06-v1.md) · [Factorial comparison](reports/e06-v1.md) · [Strata and costs](reports/e06-strata.csv) · [Accuracy curves](reports/e06-curves.csv)
+
+First generate E01 vectors and run and audit the full E05 panel. Use the pinned NumPy environment from E03. E06 uses the M curriculum’s inferred programs, the accepted library where enabled and public synthetic practice. It trains no model on evaluation targets. Each arm receives the same first three observations per task and order. The guide then ranks the remaining untried expressions once, leaving the current solution in place. All fixed streams run before the closed-loop evaluation.
+
+```sh
+export PYTHONPATH=src
+.venv-e03/bin/python experiments/e06.py smoke runs/vectors-example runs/panel-e05 runs/smoke-e06
+.venv-e03/bin/python tests/audit_e06.py runs/vectors-example runs/panel-e05 runs/smoke-e06
+# After all 160 smoke paths pass, use a fresh panel directory.
+.venv-e03/bin/python experiments/e06.py panel runs/vectors-example runs/panel-e05 runs/panel-e06
+.venv-e03/bin/python tests/audit_e06.py runs/vectors-example runs/panel-e05 runs/panel-e06
+.venv-e03/bin/python experiments/report_e06.py runs/panel-e06 runs/panel-e05 runs/panel-e06
+```
+
+Use the same interpreter and numerical backend to verify exact ranking digests. Worker CPU includes recording the guide's ranking digest. The audit rebuilds semantic tables and production counts independently and replays neural fitting using the original implementation. The tests include numerical gradient checks. The search ledger charges expanded expressions and probe evaluations. CPU and setup costs are reported separately. No held-out confirmation is implied by this repeatedly used development panel.
+
+E06 failed its replay gate. With the library, neural ranking used 9.3% fewer expanded visits to first exact agreement than size ordering, but mean queries increased from 6.06875 to 6.10625. The global frequency control used fewer visits than the neural guide. Shuffling teacher programs across evidence sets retained most of the savings. The experiment offers little evidence that the neural guide used task-specific evidence effectively.
+
+Library interference on N fell from about 54,421 extra visits with size ordering to 39,087 with neural ranking. The library's benefit on M also fell, from about 29,912 visits saved to 6,055. This pattern also appeared with shuffled targets. Adaptive inputs did not reverse the comparison. Full-stream worker CPU rose with guidance, including reordering and instrumentation. Treat these timings as implementation-specific.
+
+For E07, retain the simpler size-ordered solver as the reference. The next question is whether one discovered abstraction helps the learner discover another that transfers to a third family. The E06 result provides no basis for making neural guidance a prerequisite.
