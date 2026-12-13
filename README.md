@@ -236,3 +236,26 @@ python3 experiments/report_e07c.py runs/panel-e07c runs/panel-e07c
 The learner solved all 400 initial mining tasks, yet stored the intended parent in only 15/25 blocks. In `srx???` and `srs???`, the intended function appeared in just three and two of 16 final mining programs respectively per order. The nominated definitions increased selection work in all ten blocks and were rejected. Both paired libraries therefore started empty. In `a?ra??` access improved transfer but discovery tied at 4/5.
 
 A useful next diagnostic would compare the learned checkpoint with a supplied correct parent and a matched sham on every family. This would separate failures to acquire M1 from failures to exploit it. A supplied parent cannot establish a learned chain.
+
+## E07d supplied-parent diagnosis
+
+[Registration](docs/e07d-v1.md) · [Results](reports/e07d-v1.md) · [Learning decisions](reports/e07d-decisions.csv) · [Transfer forks](reports/e07d-forks.csv)
+
+Repeat the E07c panel with learned, supplied, sham and empty B libraries. Restore the same learned A state for every C comparison, including when it was empty. The two families without a learned checkpoint in E07c are the primary diagnostic cases. The other three check whether supplying the original syntax changes outcomes when a learned equivalent exists.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07d.py smoke runs/vectors-example runs/smoke-e07d
+.venv-e03/bin/python tests/audit_e07d.py runs/vectors-example runs/panel-e07c runs/smoke-e07d
+# Continue only after all 320 smoke assignments pass.
+python3 experiments/e07d.py panel runs/vectors-example runs/panel-e07d
+.venv-e03/bin/python tests/audit_e07d.py runs/vectors-example runs/panel-e07c runs/panel-e07d
+python3 experiments/report_e07d.py runs/panel-e07d runs/panel-e07d
+.venv-e03/bin/python tests/diagnose_e07d.py runs/vectors-example runs/panel-e07d runs/panel-e07d/e07d-aliases.csv
+```
+
+**Neither primary family passed.** Supplying M1 left discovery at 3/5 orders in each family, matching the empty learned checkpoint. In `srx???` mean native transfer cost stayed at 4.4875 queries. In `srs???` it fell from 4.9875 to 4.5750, but the learner gained one discovery and lost another. None of the six supplied-arm M2 discoveries used M1 on any supporting task.
+
+A [post hoc rank check](reports/e07d-aliases.csv) found a structural limitation in both primary comparisons. Their parents have the form x − y, so negation yields y − x. A six-node primitive with reversed operands ties the encoded size of the negated library call. The primitive comes first for every one of 144 bindings per family. Any evidence consistent with that call also fits the earlier primitive. All six discoveries stored this alternative. The other three parents had no equivalent primitive core in this grammar.
+
+This result leaves the E07c failures intact. It rules out fixing these cases solely by supplying the intended parent under the same search order. A useful next comparison would vary tie order on matched development tasks and measure both actual parent use and downstream benefit. More calls alone would show a change in representation.
