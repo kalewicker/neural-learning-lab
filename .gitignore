@@ -8,3 +8,5 @@ runs/
 .pytest_cache/
 build/
 dist/
+
+.venv-e03/

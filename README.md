@@ -1,8 +1,8 @@
 # Neural Learning Lab
 
-Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. Neural learning and cumulative transfer are planned.
+Can a learner use knowledge from earlier tasks to reduce the cost of acquiring new capabilities? The Developmental Neural Learner project starts with exact symbolic inference in a finite transformation laboratory. E03 adds task-local neural prediction and query selection. Cumulative transfer remains untested.
 
-[Latest development results](reports/e02-v1.md) · [E02 protocol](docs/e02-v1.md)
+[Latest development results](reports/e03-v1.md) · [E03 protocol](docs/e03-v1.md)
 
 [Plan v0.2](developmental_neural_learner_implementation_plan_v0.2.md) · [Smoke protocol](docs/smoke-v1.md) · [First report](reports/smoke-v1.md)
 
@@ -81,4 +81,29 @@ python3 experiments/report_e02.py runs/panel-e02
 
 A separate isolated Python worker receives a public catalogue, a policy seed and charged responses. The controller stores local events and results. The independent checker verifies the policy choices, work counters, predictions and endpoints. Timings vary by machine. This development harness does not resume partial runs.
 
-E03 should test how much of the observation advantage survives bounded inference. Separate posterior truncation from scoring overhead and charge any shared precomputation. No neural training or locked evaluation has occurred.
+## E03 bounded inference
+
+[Protocol](docs/e03-v1.md) · [Audited results](reports/e03-v1.md) · [Acquisition curves](reports/e03-curves.csv)
+
+Reproduce E01 vectors and E02 above first. E03 uses Python 3.12 and a pinned NumPy environment. Each invocation needs a fresh output directory. The audit reconstructs symbolic posteriors and checks actions independently. Neural replay uses the same model implementation. The private traces require several hundred MB locally.
+
+```sh
+export PYTHONPATH=src
+python3 -m venv .venv-e03
+.venv-e03/bin/python -m pip install -r requirements-e03.txt
+.venv-e03/bin/python -m unittest discover -s tests
+.venv-e03/bin/python experiments/e03.py smoke runs/vectors-example runs/smoke-e03
+.venv-e03/bin/python tests/audit_e03.py runs/vectors-example runs/smoke-e03
+# Proceed after the smoke and E02 audits pass.
+.venv-e03/bin/python experiments/e03.py panel runs/vectors-example runs/panel-e03
+.venv-e03/bin/python tests/audit_e03.py runs/vectors-example runs/panel-e03
+.venv-e03/bin/python experiments/report_e03.py runs/panel-e03 runs/panel-e02 runs/panel-e03
+```
+
+The panel uses a precomputed public catalogue. K caps the number of retained hypotheses per coordinate. The search cursor can still reach all 3,971 candidates except under the separate 2,048-entry prefix intervention. Tables, candidate order and temporary scoring buffers are outside K. The study does not establish an end-to-end memory bound or measure program enumeration costs.
+
+Active symbolic selection at K=128 reduced mean first-exact cost from 7.090 to 4.605 queries, with all 400 paired cases solved. At K=8 it used 4.730 queries. All five seed blocks showed savings at both bounds. K=8 used about 86,533 total candidate reads per active trajectory versus 524,237 at K=128, but took more worker CPU time. Frequent small refill operations are a possible cost to profile. Both eventually scanned all 11,913 coordinate candidates to certify identification.
+
+With the 2,048-entry prefix, both policies solved only the 51 reachable cases. All 349 other cases exhausted a coordinate. The cold-start neural acquisition policy took 10.857 capped queries with symbolic prediction. Hybrid selection took 4.617, close to symbolic alone. Neither direct MLP baseline attained exact agreement. These results apply to the small online ensemble and supplied catalogue, with no prior experience, tuning or locked evaluation.
+
+E04 should first supply oracle macros and matched irrelevant controls. Compare them against primitive search with saved compute reallocated. A meaningful test needs a representation-sensitive search cost, since the precomputed E03 catalogue erases program structure.
