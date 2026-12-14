@@ -389,3 +389,25 @@ python3 experiments/report_e08.py runs/panel-e08-v2 runs/panel-e08-v2
 Over 128 deployments, learning reduced adaptation visits by 16.1%. Charging training brought total visits to 52.75 million per order versus 34.38 million fresh. No resource reached break-even. The protocol consumes the full observation tape even after exact prediction. With that policy and a fresh baseline with no persistent state, observations and retained bytes cannot favor the library when both arms complete their tapes.
 
 The next useful diagnosis is to compare the full library with a budgeted shortlist chosen from task evidence, using retrieval and an oracle shortlist as controls. Charge selection work and test whether reducing unrelated candidates improves late query cost without sacrificing retention. The pilot does not justify opening locked confirmation.
+
+## E08a single-entry transfer
+
+[Registration](docs/e08a-v1.md) · [Results](reports/e08a-v1.md) · [Task ledger](reports/e08a-tasks.csv)
+
+**E08a failed its gate.** After three observations, the selector keeps the definition with the most consistent bound expressions, breaking ties by age. At block 16 it picked the generating family in 17/80 primary probes. Mean queries fell from 6.0750 at block four to 5.8875 at block 16. Three of five orders improved. Retention passed. Retrieval still led at 5.6750, slightly ahead even of privileged family selection at 5.6875. The oracle knows the family, which need not give the earliest exact prediction.
+
+At block 16 the shortlist required 22.14 million search visits plus 8.21 million screening visits on the 80 primary tasks. The full library needed 17.32 million. Eliminating screening cost alone would leave a search deficit. These are adaptation costs on repeated development tasks. All 720 new assignments consumed 32 responses each.
+
+The next useful test is whether a learned library adds value **after** promoting retrieved bound programs. Hold retrieval order fixed and compare the remaining search with and without learned calls, charging both methods for retrieval. Keep confirmation closed.
+
+Reproduce with the E01 public vectors and the checked-in E08 tables.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e08a.py smoke runs/vectors-example runs/smoke-e08a-v1
+.venv-e03/bin/python tests/audit_e08a.py runs/vectors-example runs/smoke-e08a-v1
+# Continue only after all 24 smoke assignments pass replay.
+python3 experiments/e08a.py panel runs/vectors-example runs/panel-e08a-v1
+.venv-e03/bin/python tests/audit_e08a.py runs/vectors-example runs/panel-e08a-v1
+python3 experiments/report_e08a.py runs/panel-e08a-v1 runs/panel-e08a-v1
+```
