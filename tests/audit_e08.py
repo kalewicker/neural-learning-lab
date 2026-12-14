@@ -88,6 +88,10 @@ def scalar(data,truth,order,nodes,slots,limit,width):
 
 def replay(r,tasks,ref,shallow,lib,mode="library",ranks=()):
     data,info = probe_grammar(ref,shallow,lib,mode,ranks)
+    yield from replay_tables(r,tasks,lib,data,info)
+
+
+def replay_tables(r,tasks,lib,data,info):
     nodes = np.array([x[1] for x in info])
     slots = np.array([x[2] for x in info])
     order = list(range(512))
