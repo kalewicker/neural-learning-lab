@@ -11,7 +11,7 @@ from audit_e07 import ARGS,BIND,CORES,M,T,U,V,cost,dataset,evaluate,family,sig,v
 from audit_e07b import nodes
 
 
-def reconstruct(shallow,vectors,train):
+def screen(shallow,vectors,train,count):
     old = family(shallow,train)
     seen = set(shallow)|{v.tobytes() for tasks in [vectors,*train.values(),*old.values()]
                          for t in tasks for v in t}
@@ -39,9 +39,14 @@ def reconstruct(shallow,vectors,train):
                 used.update(signatures)
                 seen.update(fresh)
                 break
-        if len(selected)==10:
+        if len(selected)==count:
             break
-    assert len(selected)==10
+    assert len(selected)==count
+    return selected,seen,bg,old
+
+
+def reconstruct(shallow,vectors,train):
+    selected,_,bg,old = screen(shallow,vectors,train,10)
     for p,u in zip(list(selected)[:5],list(selected)[5:]):
         tasks = {}
         for name,w,offset in [("A","",0),("B","n",26),("D",None,26),("C","rn",52)]:

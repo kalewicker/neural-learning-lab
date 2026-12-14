@@ -18,17 +18,17 @@ def index(rows,fields,keys):
     return result
 
 
-def summarize(acquisitions,decisions,transfers):
-    a = index(acquisitions,["seed"],itertools.product(SEEDS))
-    b = index(decisions,["seed","name"],itertools.product(SEEDS,ARMS))
-    c = index(transfers,["seed","name","fork"],itertools.product(SEEDS,ARMS,FORKS))
+def summarize(acquisitions,decisions,transfers,*,seeds=SEEDS):
+    a = index(acquisitions,["seed"],itertools.product(seeds))
+    b = index(decisions,["seed","name"],itertools.product(seeds,ARMS))
+    c = index(transfers,["seed","name","fork"],itertools.product(seeds,ARMS,FORKS))
     counts = {n:sum(x[n+"_found"] for x in acquisitions) for n in ("single","multiple")}
     stats = {}
     for n in ARMS:
         def total(f,k="queries"):
-            return sum(c[s,n,f][k] for s in SEEDS)
-        hits = {s for s in SEEDS if b[s,n]["found"]}
-        support = {(s,i) for s in SEEDS for i in b[s,n]["correct"]}
+            return sum(c[s,n,f][k] for s in seeds)
+        hits = {s for s in seeds if b[s,n]["found"]}
+        support = {(s,i) for s in seeds for i in b[s,n]["correct"]}
         stats[n] = dict(hits=hits,support=support,native=total("native"),transplant=total("transplant"),
                         native_final=total("native","final"),transplant_final=total("transplant","final"),
                         uses=total("transplant","used"),harm=total("remove")-total("transplant"),

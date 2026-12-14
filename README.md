@@ -301,3 +301,25 @@ python3 experiments/report_e07f.py runs/panel-e07f runs/panel-e07f
 **Both selected families passed the facilitation gate.** The intended parent received 16 votes in each block under multiple explanations. Acquisition rose from 0/10 to 10/10 and M2 discovery from 6/10 to 10/10. All ten learned-arm B decisions and all 50 transfer summaries matched their supplied-parent counterparts. Mean native C queries fell from 4.7375 to 4.1500 with 160/160 final successes in both arms. Empty controls also discovered M2 in 6/10, so necessity remains unestablished.
 
 Counting the one-time index, the multiple method cost 53,208,385 expanded visits across A, B and native C compared with 30,072,408 for single. The five orders per family reuse problems selected after earlier failures. A useful next test would freeze the learner and vary both the parent functions and how consistently each parent recurs across tasks, including unrelated tasks to measure spurious consolidation.
+
+## E07g recurrence across fresh families
+
+[Registration](docs/e07g-v1.md) · [Results](reports/e07g-v1.md) · [Parent acquisition](reports/e07g-acquisition.csv) · [B decisions](reports/e07g-decisions.csv) · [C forks](reports/e07g-forks.csv)
+
+The E07f workers stay fixed. Five new parent families each use five paired input orders. In A the intended parent generates 24, 12 or zero examples across the mining and selection splits. Distractors have distinct generating functions and cannot match a binding of the intended parent. B and C stay fixed across levels, including when an earlier discovery fails.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07g.py smoke runs/vectors-example runs/smoke-e07g
+.venv-e03/bin/python tests/audit_e07g.py runs/vectors-example runs/smoke-e07g
+# Continue only after all 600 smoke assignments pass.
+python3 experiments/e07g.py panel runs/vectors-example runs/panel-e07g
+.venv-e03/bin/python tests/audit_e07g.py runs/vectors-example runs/panel-e07g
+python3 experiments/report_e07g.py runs/panel-e07g runs/panel-e07g
+```
+
+**Acquisition and specificity passed. The registered generalization comparison failed.** Multiple explanations recovered the correct parent and used it to discover M2 in 25/25 orders at full recurrence and 25/25 at half. At zero, selection rejected all five proposals, leaving 0/25 stored entries. With the same five families repeated across orders, these counts do not measure population rates.
+
+Only `ras???` improved on every required comparison at either positive level, below the four-family threshold. In the other four families both methods stored exactly the same definition on every order. At full recurrence, mean native transfer queries were 3.7925 for multiple, 4.1050 for single and 5.1525 for empty. All three reached 400/400 final exact solutions. Half recurrence changed mining and selection together, so the result cannot isolate their individual effects.
+
+The next useful test is whether a cheap measure of disagreement among initial solutions can predict when to pay for alternative explanations. Compare a frozen selective rule with always using single or multiple, charging index construction and recording lost discoveries as well as saved work.

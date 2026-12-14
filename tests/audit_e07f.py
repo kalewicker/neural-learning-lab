@@ -16,7 +16,8 @@ def acquisition(r,targets,shallow,old):
     p,seed = r["parent"],r["seed"]
     assert r["lib"]==[]
     single = induction(dict(r,**r["single"]),targets,shallow)
-    assert dict(single,available=single["found"])==old
+    if old is not None:
+        assert dict(single,available=single["found"])==old
     data,info = grammar(shallow,[])
     aliases = {}
     for i,(size,_,_,body,_) in enumerate(info):
