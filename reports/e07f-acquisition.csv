@@ -1,0 +1,11 @@
+parent,seed,single,multiple,single_found,multiple_found,single_proposal,multiple_proposal,candidates,eligible,votes,best_parent_votes,mining,selection,single_trial,multiple_trial,single_checks,multiple_checks
+srx???,7300,[],"[""srx???""]",False,True,a?rx??,srx???,27,6,16,16,575514,381876,392850,7368,36864,147456
+srx???,7301,[],"[""srx???""]",False,True,a?rx??,srx???,27,6,16,16,580106,386909,398097,7475,36864,147456
+srx???,7302,[],"[""srx???""]",False,True,a?rx??,srx???,27,6,16,16,577590,383725,394851,7381,36864,147456
+srx???,7303,[],"[""srx???""]",False,True,a?rx??,srx???,27,6,16,16,589440,382988,393926,7520,36864,147456
+srx???,7304,[],"[""srx???""]",False,True,a?rx??,srx???,27,6,16,16,578681,383426,394428,7424,36864,147456
+srs???,7300,[],"[""srs???""]",False,True,a?rs??,srs???,16,8,16,16,541866,351659,358609,9995,43008,147456
+srs???,7301,[],"[""srs???""]",False,True,a?rs??,srs???,16,8,16,16,543754,353811,360764,10035,43008,147456
+srs???,7302,[],"[""srs???""]",False,True,a?rs??,srs???,16,8,16,16,542973,353340,360317,9912,43008,147456
+srs???,7303,[],"[""srs???""]",False,True,a?rs??,srs???,16,8,16,16,547620,356182,363343,10096,43008,147456
+srs???,7304,[],"[""srs???""]",False,True,a?rs??,srs???,16,8,16,16,545450,353805,360801,9951,43008,147456

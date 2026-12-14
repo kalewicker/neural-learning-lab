@@ -281,3 +281,23 @@ python3 experiments/report_e07e.py runs/panel-e07e runs/panel-e07e
 A post hoc comparison found that swap preserved every prediction throughout all 160 paired supplied mining tasks. It changed which general expression the learner extracted from those predictions. Priority yielded 46 more correct M2 support tasks than swap, with identical discovery counts and mean C queries. Setup for swap includes full truth tables and is outside the search ledger.
 
 The parents were supplied on two previously examined families. The next question is whether the learner can recover useful parent definitions from A when several expressions fit the same examples. A separate experiment could retain multiple equivalent explanations per task during consolidation and test them on other bindings before repeating the chain with learned parents.
+
+## E07f learning from equivalent explanations
+
+[Registration](docs/e07f-v1.md) · [Results](reports/e07f-v1.md) · [A acquisition](reports/e07f-acquisition.csv) · [B decisions](reports/e07f-decisions.csv) · [Transfer forks](reports/e07f-forks.csv)
+
+Start with the same empty library and provisional answers. The single method counts only the selected program. The multiple method counts each six-node expression that can produce the same answers across all inputs with a legal binding. Each method tests one proposal on eight separate tasks. Whatever it accepts enters B without target filtering. Only the B addition enters C.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07f.py smoke runs/vectors-example runs/smoke-e07f
+.venv-e03/bin/python tests/audit_e07f.py runs/vectors-example runs/panel-e07c runs/panel-e07e runs/smoke-e07f
+# Continue only after all 400 smoke assignments pass.
+python3 experiments/e07f.py panel runs/vectors-example runs/panel-e07f
+.venv-e03/bin/python tests/audit_e07f.py runs/vectors-example runs/panel-e07c runs/panel-e07e runs/panel-e07f
+python3 experiments/report_e07f.py runs/panel-e07f runs/panel-e07f
+```
+
+**Both selected families passed the facilitation gate.** The intended parent received 16 votes in each block under multiple explanations. Acquisition rose from 0/10 to 10/10 and M2 discovery from 6/10 to 10/10. All ten learned-arm B decisions and all 50 transfer summaries matched their supplied-parent counterparts. Mean native C queries fell from 4.7375 to 4.1500 with 160/160 final successes in both arms. Empty controls also discovered M2 in 6/10, so necessity remains unestablished.
+
+Counting the one-time index, the multiple method cost 53,208,385 expanded visits across A, B and native C compared with 30,072,408 for single. The five orders per family reuse problems selected after earlier failures. A useful next test would freeze the learner and vary both the parent functions and how consistently each parent recurs across tasks, including unrelated tasks to measure spurious consolidation.
