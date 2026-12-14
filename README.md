@@ -343,3 +343,25 @@ python3 experiments/report_e07h.py runs/panel-e07h runs/panel-e07h
 **E07h failed its registered comparison.** Selective skipped 33/100 alternative searches and lowered A visits by 2.6% relative to always multiple. With one cached index per method, total expanded visits increased by 9.9% (447.4 million versus 407.0 million). Rebuilding the index separately for each block reversed that cost ordering. These are computational counts on development tasks.
 
 Full and half recurrence retained every linked discovery made by multiple. At quarter recurrence selective retained 9/14. All five losses came from blocks with a leader and runner-up tied at two tasks each. The same signal occurred in ten unrelated blocks. Agreement counts alone cannot separate those cases. A useful next test would screen for equivalent explanations using a small subset of public inputs, then verify surviving matches on all 512 before voting. Keep always multiple as the reference and count both screening and verification work.
+
+## E07i exact matching with an eight-input screen
+
+[Registration](docs/e07i-v1.md) · [Results](reports/e07i-v1.md) · [Block ledger](reports/e07i-blocks.csv)
+
+E07i replays E07h’s always-multiple method with a smaller initial index. Each candidate is indexed by eight public outputs. All candidates sharing a key remain eligible until their remaining 504 outputs are checked. The first exact binding per syntax earns a vote. The worker caches the additional outputs only for candidates whose keys were requested.
+
+Use the original audited E07h smoke and panel directories as separate references. The comparison checks every vote and acquisition trace, including rejected trials. It reruns discovery and transfer on the same development tasks.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07i.py smoke runs/vectors-example runs/smoke-e07i
+.venv-e03/bin/python tests/audit_e07i.py runs/vectors-example runs/smoke-e07h runs/smoke-e07i
+# Continue only after all 160 smoke assignments pass.
+python3 experiments/e07i.py panel runs/vectors-example runs/panel-e07i
+.venv-e03/bin/python tests/audit_e07i.py runs/vectors-example runs/panel-e07h runs/panel-e07i
+python3 experiments/report_e07i.py runs/panel-e07i runs/panel-e07i
+```
+
+**E07i passed.** With one index shared across 100 blocks, the worker completed 1,861 of 12,960 candidate tables. Exact checks rejected 583 false matches and preserved every vote and all 62 linked discoveries. Index construction and completion fell from 39.81 million to 6.25 million expanded node visits. Total visits across acquisition, discovery and native transfer fell 8.25%. Rebuilding the index per block would increase the relative savings to 88.85%. Neither figure estimates wall-clock speed.
+
+The E07 series supports using screened multiple explanations as the reference for a sustained-transfer pilot. The next question is whether cumulative reuse across blocks pays back acquisition costs while retaining earlier capabilities. The repeated development panel leaves confirmation and the original necessity failures open.
