@@ -323,3 +323,23 @@ python3 experiments/report_e07g.py runs/panel-e07g runs/panel-e07g
 Only `ras???` improved on every required comparison at either positive level, below the four-family threshold. In the other four families both methods stored exactly the same definition on every order. At full recurrence, mean native transfer queries were 3.7925 for multiple, 4.1050 for single and 5.1525 for empty. All three reached 400/400 final exact solutions. Half recurrence changed mining and selection together, so the result cannot isolate their individual effects.
 
 The next useful test is whether a cheap measure of disagreement among initial solutions can predict when to pay for alternative explanations. Compare a frozen selective rule with always using single or multiple, charging index construction and recording lost discoveries as well as saved work.
+
+## E07h selective consolidation
+
+[Registration](docs/e07h-v1.md) · [Results](reports/e07h-v1.md) · [Paired blocks](reports/e07h-blocks.csv) · [A](reports/e07h-acquisition.csv) · [B](reports/e07h-decisions.csv) · [C](reports/e07h-forks.csv)
+
+On the E07g families, compare single, multiple and selective acquisition under fresh orders and four nested levels of recurrence. The selector counts how many distinct mining tasks chose each expression before consulting the alternative index or trying a proposal. It uses the single method when the leading expression appears on at most two tasks or on at least eight with more than twice the runner-up's support. Otherwise it searches alternatives. Only the chosen branch runs in the isolated selector process.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07h.py smoke runs/vectors-example runs/smoke-e07h
+.venv-e03/bin/python tests/audit_e07h.py runs/vectors-example runs/smoke-e07h
+# Continue only after all 480 smoke assignments pass.
+python3 experiments/e07h.py panel runs/vectors-example runs/panel-e07h
+.venv-e03/bin/python tests/audit_e07h.py runs/vectors-example runs/panel-e07h
+python3 experiments/report_e07h.py runs/panel-e07h runs/panel-e07h
+```
+
+**E07h failed its registered comparison.** Selective skipped 33/100 alternative searches and lowered A visits by 2.6% relative to always multiple. With one cached index per method, total expanded visits increased by 9.9% (447.4 million versus 407.0 million). Rebuilding the index separately for each block reversed that cost ordering. These are computational counts on development tasks.
+
+Full and half recurrence retained every linked discovery made by multiple. At quarter recurrence selective retained 9/14. All five losses came from blocks with a leader and runner-up tied at two tasks each. The same signal occurred in ten unrelated blocks. Agreement counts alone cannot separate those cases. A useful next test would screen for equivalent explanations using a small subset of public inputs, then verify surviving matches on all 512 before voting. Keep always multiple as the reference and count both screening and verification work.

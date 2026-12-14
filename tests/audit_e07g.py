@@ -59,6 +59,46 @@ def reconstruct(shallow,vectors,train):
         yield p,u,tasks
 
 
+def audit_downstream(read,p,u,seed,tasks,shallow,count,pending,decisions,transfers):
+    t,v = "n"+p,"n"+u
+    expected = {}
+    physical = 0
+    seen = set()
+    while pending:
+        r = read("B")
+        lib = r["lib"]
+        assert tuple(lib) not in seen and r["paths"]
+        seen.add(tuple(lib))
+        def reorder(data,info):
+            return permute(data,info,"priority" if lib else "original")
+        b = induction(r,tasks["B"],shallow,reorder=reorder)
+        added = b["accepted"]
+        other = [] if b["found"] else added
+        for level,name in r["paths"]:
+            assert pending.pop((level,name))==lib
+            decisions.append(dict(b,name=name,level=level))
+            for fork,config in dict(native=added,transplant=added+[v],remove=other+[v],
+                                    sham=added,rescue=other+[t,v]).items():
+                if fork=="remove":
+                    assert all(sig(x)!=sig(t) for x in config)
+                expected[level,name,fork] = config
+    seen = set()
+    while expected:
+        r = read("C")
+        lib = r["lib"]
+        assert tuple(lib) not in seen and r["paths"]
+        seen.add(tuple(lib))
+        rows,_ = verify(r,tasks["C"][:count],seed,lib,shallow,[32]*count)
+        physical += count
+        for level,name,fork in r["paths"]:
+            assert expected.pop((level,name,fork))==lib
+            uses = [x["selected"][0] for x in rows if x["final"] and x["selected"][0]]
+            transfers.append(dict(parent=p,seed=seed,level=level,name=name,fork=fork,
+                queries=sum(x["cost"] for x in rows),final=sum(x["final"] for x in rows),
+                used=sum(sig(lib[k-1])==sig(t) for k in uses),nodes=nodes(rows)))
+    return physical
+
+
 def audit(panel,out):
     m = json.loads((out/"manifest.json").read_text())
     for f,h in m["hashes"].items():
@@ -72,14 +112,13 @@ def audit(panel,out):
     physical = 0
     with (out/"log.jsonl").open() as stream:
         for p,u,tasks in cases:
-            t,v = "n"+p,"n"+u
             for seed in m["seeds"]:
                 def read(name):
                     r = json.loads(next(stream))
                     assert (r["parent"],r["seed"],r["stage"])==(p,seed,name)
                     return r
 
-                pending,expected = {},{}
+                pending = {}
                 for level in LEVELS:
                     source = read("A")
                     assert source["level"]==level
@@ -88,39 +127,7 @@ def audit(panel,out):
                     for name,lib in dict(single=a["single"],multiple=a["multiple"],empty=[],
                                          supplied=[p],sham=[u]).items():
                         pending[level,name] = lib
-                seen = set()
-                while pending:
-                    r = read("B")
-                    lib = r["lib"]
-                    assert tuple(lib) not in seen and r["paths"]
-                    seen.add(tuple(lib))
-                    def reorder(data,info):
-                        return permute(data,info,"priority" if lib else "original")
-                    b = induction(r,tasks["B"],shallow,reorder=reorder)
-                    added = b["accepted"]
-                    other = [] if b["found"] else added
-                    for level,name in r["paths"]:
-                        assert pending.pop((level,name))==lib
-                        decisions.append(dict(b,name=name,level=level))
-                        for fork,config in dict(native=added,transplant=added+[v],remove=other+[v],
-                                                sham=added,rescue=other+[t,v]).items():
-                            if fork=="remove":
-                                assert all(sig(x)!=sig(t) for x in config)
-                            expected[level,name,fork] = config
-                seen = set()
-                while expected:
-                    r = read("C")
-                    lib = r["lib"]
-                    assert tuple(lib) not in seen and r["paths"]
-                    seen.add(tuple(lib))
-                    rows,_ = verify(r,tasks["C"][:count],seed,lib,shallow,[32]*count)
-                    physical += count
-                    for level,name,fork in r["paths"]:
-                        assert expected.pop((level,name,fork))==lib
-                        uses = [x["selected"][0] for x in rows if x["final"] and x["selected"][0]]
-                        transfers.append(dict(parent=p,seed=seed,level=level,name=name,fork=fork,
-                            queries=sum(x["cost"] for x in rows),final=sum(x["final"] for x in rows),
-                            used=sum(sig(lib[k-1])==sig(t) for k in uses),nodes=nodes(rows)))
+                physical += audit_downstream(read,p,u,seed,tasks,shallow,count,pending,decisions,transfers)
         assert next(stream,None) is None
     assert len(acquisitions)==3*size*orders and len(decisions)==15*size*orders
     assert len(transfers)*count==m["expected"]==75*size*orders*count
