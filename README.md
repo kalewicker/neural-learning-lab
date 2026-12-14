@@ -365,3 +365,27 @@ python3 experiments/report_e07i.py runs/panel-e07i runs/panel-e07i
 **E07i passed.** With one index shared across 100 blocks, the worker completed 1,861 of 12,960 candidate tables. Exact checks rejected 583 false matches and preserved every vote and all 62 linked discoveries. Index construction and completion fell from 39.81 million to 6.25 million expanded node visits. Total visits across acquisition, discovery and native transfer fell 8.25%. Rebuilding the index per block would increase the relative savings to 88.85%. Neither figure estimates wall-clock speed.
 
 The E07 series supports using screened multiple explanations as the reference for a sustained-transfer pilot. The next question is whether cumulative reuse across blocks pays back acquisition costs while retaining earlier capabilities. The repeated development panel leaves confirmation and the original necessity failures open.
+
+## E08 sustained transfer and deployment pilot
+
+[Protocol](docs/e08-v1.md) · [Smoke correction](docs/e08-v2.md) · [Results](reports/e08-v2.md) · [Checkpoints](reports/e08-checkpoints.csv) · [Training](reports/e08-training.csv) · [Stream](reports/e08-stream.csv) · [Cost curves](reports/e08-resources.svg)
+
+The E07i learner acquires each block independently. It appends accepted definitions to a persistent library for adaptation. Six checkpoints compare the same primary, retention and reversal tasks across eight arms. A separate deployment ledger charges for training, index construction and adaptation over 128 tasks, excluding probes.
+
+The first smoke audit caught an incorrect frequency lookup for wrapped expressions. That attempt stopped before the panel. The new registration corrects the control and keeps the original comparisons and thresholds.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e08.py smoke runs/vectors-example runs/smoke-e08-v2
+.venv-e03/bin/python tests/audit_e08.py runs/vectors-example runs/smoke-e08-v2
+# Continue only after 6 training blocks, 192 probes and 32 deployments pass.
+python3 experiments/e08.py panel runs/vectors-example runs/panel-e08-v2
+.venv-e03/bin/python tests/audit_e08.py runs/vectors-example runs/panel-e08-v2
+python3 experiments/report_e08.py runs/panel-e08-v2 runs/panel-e08-v2
+```
+
+**E08 v2 failed the sustained-transfer gate.** The learned arm acquired the intended function in all 80 training blocks. Mean queries to first exact prediction on the common tasks moved from 6.0625 to 6.0500 at block four and 6.1125 at block 16. Only two of five orders improved late. Retrieval finished at 5.6750. Retention met its margin, but switching to untrained families cost 0.70 extra queries relative to fresh at the last checkpoint.
+
+Over 128 deployments, learning reduced adaptation visits by 16.1%. Charging training brought total visits to 52.75 million per order versus 34.38 million fresh. No resource reached break-even. The protocol consumes the full observation tape even after exact prediction. With that policy and a fresh baseline with no persistent state, observations and retained bytes cannot favor the library when both arms complete their tapes.
+
+The next useful diagnosis is to compare the full library with a budgeted shortlist chosen from task evidence, using retrieval and an oracle shortlist as controls. Charge selection work and test whether reducing unrelated candidates improves late query cost without sacrificing retention. The pilot does not justify opening locked confirmation.

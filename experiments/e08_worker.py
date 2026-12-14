@@ -9,9 +9,9 @@ from e07e_worker import batch,ordered
 
 def promote(entries,ranks,mode):
     memories = [entries[k][4] for k in ranks if entries[k][4]]
-    counts = Counter(p for p,_ in memories)
+    counts = Counter(p[-6:] for p,_ in memories)
     if mode=="frequency":
-        return sorted(entries,key=lambda r:(r[0],-counts[r[4][0]] if r[4] else 0))
+        return sorted(entries,key=lambda r:(r[0],-counts[r[4][0][-6:]] if r[4] else 0))
     if mode not in ("cache","retrieval"):
         raise ValueError(mode)
     contexts = ("",) if mode=="cache" else ("","r","n","rn","nr")

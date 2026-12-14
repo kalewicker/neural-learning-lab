@@ -95,7 +95,7 @@ def run(mode,panel,out):
     seeds,horizon,n = {"smoke":([7600],2,2),"panel":(list(range(7600,7605)),16,4)}[mode]
     out.mkdir(parents=True,exist_ok=False)
     start = time.monotonic()
-    files = [Path("src/dnl/dsl.py"),Path("docs/e08-v1.md")]
+    files = [Path("src/dnl/dsl.py"),Path("docs/e08-v1.md"),Path("docs/e08-v2.md")]
     files += [Path("experiments",x+".py") for x in
               ("e04","e05","e05_worker","e07","e07_worker","e07b","e07b_worker","e07c",
                "e07e_worker","e07f","e07f_worker","e07g","e07h","e07i","e07i_worker","e08","e08_worker","vectors")]

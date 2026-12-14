@@ -43,15 +43,15 @@ def probe_grammar(ref,shallow,lib,mode,ranks):
     if mode=="library":
         return ref.data,info
     memory = Counter((info[k][3],info[k][4]) for k in ranks if info[k][3])
-    freq = Counter(info[k][3] for k in ranks if info[k][3])
+    freq = Counter(info[k][3][-6:] for k in ranks if info[k][3])
     def priority(i):
         size,_,_,body,binding = info[i]
         if mode=="frequency":
             return size,-freq[body[-6:]] if body else 0
         if not body:
             return 0
-        key = body if mode=="cache" else body[-6:]
-        return 1 if (key,binding) in memory else 2
+        prefixes = ("",) if mode=="cache" else ("","r","n","rn","nr")
+        return 1 if any(body.startswith(w) and (body[len(w):],binding) in memory for w in prefixes) else 2
     perm = sorted(range(len(info)),key=priority)
     return ref.data[perm],[info[i] for i in perm]
 
