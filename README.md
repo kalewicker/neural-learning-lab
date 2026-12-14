@@ -431,3 +431,25 @@ python3 experiments/e08b.py panel runs/vectors-example runs/panel-e08b-v1
 .venv-e03/bin/python tests/audit_e08b.py runs/vectors-example runs/panel-e08b-v1
 python3 experiments/report_e08b.py runs/panel-e08b-v1 runs/panel-e08b-v1
 ```
+
+## E08c crossed retrieval and library checkpoints
+
+[Registration](docs/e08c-v1.md) · [Results](reports/e08c-v1.md) · [Probe ledger](reports/e08c-probes.csv) · [Lookup ledger](reports/e08c-lookup.csv)
+
+**Both registered decisions failed.** Expanding retrieval from four to 16 blocks raised retention cost by 0.40 queries with four learned definitions and 0.55 with 16. The strict attribution test required identical changes. Growing the library improved retention by 0.15 queries with early retrieval and had zero mean effect with late retrieval. Across eight slowdown comparisons on five distinct order and family pairs, every late retrieval prediction at the earlier exact endpoint used a newly promoted program that disagreed with the target on 128–448 of 512 inputs.
+
+Freezing retrieval at four blocks with all 16 learned definitions preserved retention (5.70 queries, 20/20 exact). Primary probes required 5.8375 queries and 15.26 million visits, compared with 5.5375 and 11.41 million for the full hybrid. All 80 primary tasks finished correctly in every cell. The earlier E08b failure stands.
+
+The next useful intervention would keep the full memory and limit how many retrieved programs can precede learned calls. Compare the resulting search order with unrestricted retrieval and frozen memory on the same tasks, charging lookup work and retaining the original retention margin. This is a development proposal. Confirmation remains closed.
+
+Use the audited E08b panel directory above as the source for both runs.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e08c.py smoke runs/vectors-example runs/panel-e08b-v1 runs/smoke-e08c-v1
+.venv-e03/bin/python tests/audit_e08c.py runs/vectors-example runs/panel-e08b-v1 runs/smoke-e08c-v1
+# Require 256 archived mining tasks and 16 new probes to pass before the panel.
+python3 experiments/e08c.py panel runs/vectors-example runs/panel-e08b-v1 runs/panel-e08c-v1
+.venv-e03/bin/python tests/audit_e08c.py runs/vectors-example runs/panel-e08b-v1 runs/panel-e08c-v1
+python3 experiments/report_e08c.py runs/panel-e08c-v1 runs/panel-e08c-v1
+```
