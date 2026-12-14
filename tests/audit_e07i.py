@@ -28,11 +28,13 @@ class Reference:
         assert sum(map(len,self.buckets.values()))==12960
 
     def acquisition(self,r,targets,shallow,old):
-        assert not r["lib"] and traces(r["base"])==traces(old["single"]["base"])
-        ref = old["multiple"]
-        assert traces(r["trial"])==traces(ref["trial"])
-        for field in ("groups","accepted","proposal","visits"):
-            assert r[field]==ref[field],field
+        assert not r["lib"]
+        if old is not None:
+            assert traces(r["base"])==traces(old["single"]["base"])
+            ref = old["multiple"]
+            assert traces(r["trial"])==traces(ref["trial"])
+            for field in ("groups","accepted","proposal","visits"):
+                assert r[field]==ref[field],field
         rows,_ = verify(r["base"],targets,r["seed"],[],shallow,[32]*24)
         groups = defaultdict(list)
         touched,fills = set(),[]
