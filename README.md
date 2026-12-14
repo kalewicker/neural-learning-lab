@@ -411,3 +411,23 @@ python3 experiments/e08a.py panel runs/vectors-example runs/panel-e08a-v1
 .venv-e03/bin/python tests/audit_e08a.py runs/vectors-example runs/panel-e08a-v1
 python3 experiments/report_e08a.py runs/panel-e08a-v1 runs/panel-e08a-v1
 ```
+
+## E08b learned calls after retrieval
+
+[Registration](docs/e08b-v1.md) · [Results](reports/e08b-v1.md) · [Task ledger](reports/e08b-tasks.csv) · [Lookup ledger](reports/e08b-lookup.csv)
+
+**E08b failed retention.** At block 16 the hybrid averaged 5.5375 queries on the 80 primary probes, ahead of retrieval (5.6750) and retrieval with fixed cores (5.6625). It saved 38.1% of retrieval's expanded adaptation visits. Lookup counts were identical. All three arms solved all 80 tasks. The hybrid beat retrieval in four orders, although only two orders improved within the hybrid from block 4 to 16. On unseen reversal families the hybrid needed 0.60 more queries than retrieval.
+
+Retention rose from 5.85 to 6.25 queries, exceeding the permitted increase of 0.25. All 20 retention probes still finished correctly. An exploratory pairing found identical query counts for retrieval and hybrid on every retention probe at both checkpoints. The same three cases accounted for all eight extra queries. The next diagnostic should cross retrieval memories from blocks 4 and 16 with learned libraries from blocks 4 and 16 to isolate the effect of each on retention and primary savings. Confirmation remains closed.
+
+Reproduce with the E01 public vectors and checked-in E08 tables.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e08b.py smoke runs/vectors-example runs/smoke-e08b-v1
+.venv-e03/bin/python tests/audit_e08b.py runs/vectors-example runs/smoke-e08b-v1
+# Require 256 mining tasks and 24 probes to pass before the panel.
+python3 experiments/e08b.py panel runs/vectors-example runs/panel-e08b-v1
+.venv-e03/bin/python tests/audit_e08b.py runs/vectors-example runs/panel-e08b-v1
+python3 experiments/report_e08b.py runs/panel-e08b-v1 runs/panel-e08b-v1
+```
