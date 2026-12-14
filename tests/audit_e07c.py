@@ -59,12 +59,12 @@ def reconstruct(shallow,vectors,train):
         yield p,u,tasks
 
 
-def induction(r,targets,shallow):
+def induction(r,targets,shallow,*,reorder=None):
     seed,lib,p = r["seed"],r["lib"],r["parent"]
     first = r["stage"]=="A"
     target = p if first else "n"+p
     budget = 32 if first else 4
-    rows,hits = verify(r["base"],targets,seed,lib,shallow,[budget]*16+[32]*8)
+    rows,hits = verify(r["base"],targets,seed,lib,shallow,[budget]*16+[32]*8,reorder=reorder)
     correct = set()
     ranked = []
     for q,h in hits.items():
@@ -84,7 +84,7 @@ def induction(r,targets,shallow):
         checks = 1024*len(hits[q])*cost(q)
         assert candidate["support"]==hits[q] and candidate["primitive"]==-negative
         assert candidate["verification"]==checks
-        trial,_ = verify(candidate["trial"],targets[16:],seed,lib+[q],shallow,[32]*8)
+        trial,_ = verify(candidate["trial"],targets[16:],seed,lib+[q],shallow,[32]*8,reorder=reorder)
         trial_nodes = nodes(trial)
         if not any(t["limited"] for t in rows[16:]+trial) and trial_nodes<=nodes(rows[16:]):
             accepted = [q]

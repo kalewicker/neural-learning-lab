@@ -259,3 +259,25 @@ python3 experiments/report_e07d.py runs/panel-e07d runs/panel-e07d
 A [post hoc rank check](reports/e07d-aliases.csv) found a structural limitation in both primary comparisons. Their parents have the form x − y, so negation yields y − x. A six-node primitive with reversed operands ties the encoded size of the negated library call. The primitive comes first for every one of 144 bindings per family. Any evidence consistent with that call also fits the earlier primitive. All six discoveries stored this alternative. The other three parents had no equivalent primitive core in this grammar.
 
 This result leaves the E07c failures intact. It rules out fixing these cases solely by supplying the intended parent under the same search order. A useful next comparison would vary tie order on matched development tasks and measure both actual parent use and downstream benefit. More calls alone would show a change in representation.
+
+## E07e equal-cost search order
+
+[Registration](docs/e07e-v1.md) · [Results](reports/e07e-v1.md) · [Decisions](reports/e07e-decisions.csv) · [Transfer forks](reports/e07e-forks.csv)
+
+Use the audited E07d panel. Both subtraction families had empty learned checkpoints. During B only, compare the original search order, swaps of equivalent bound programs and priority for equal-cost calls to the initial library slot. Reuse the original order in C.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e07e.py smoke runs/vectors-example runs/smoke-e07e
+.venv-e03/bin/python tests/audit_e07e.py runs/vectors-example runs/panel-e07d runs/smoke-e07e
+# Continue only after all 720 smoke assignments pass.
+python3 experiments/e07e.py panel runs/vectors-example runs/panel-e07e
+.venv-e03/bin/python tests/audit_e07e.py runs/vectors-example runs/panel-e07d runs/panel-e07e
+python3 experiments/report_e07e.py runs/panel-e07e runs/panel-e07e
+```
+
+**Priority and swap each passed in both families.** With a supplied parent, M2 discovery went from 3/5 to 5/5 orders in each family. Mean native C queries fell from 4.4875 to 4.0875 in `srx???` and from 4.5750 to 4.2125 in `srs???`. Both interventions also beat the empty controls. The sham reduced discovery in `srs???`, so the sham contrast alone would overstate the benefit.
+
+A post hoc comparison found that swap preserved every prediction throughout all 160 paired supplied mining tasks. It changed which general expression the learner extracted from those predictions. Priority yielded 46 more correct M2 support tasks than swap, with identical discovery counts and mean C queries. Setup for swap includes full truth tables and is outside the search ledger.
+
+The parents were supplied on two previously examined families. The next question is whether the learner can recover useful parent definitions from A when several expressions fit the same examples. A separate experiment could retain multiple equivalent explanations per task during consolidation and test them on other bindings before repeating the chain with learned parents.

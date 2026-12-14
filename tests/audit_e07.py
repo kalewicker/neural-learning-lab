@@ -116,8 +116,10 @@ def grammar(shallow,lib):
     return np.vstack(data)[order],[info[i] for i in order]
 
 
-def verify(batch,targets,seed,lib,shallow,budgets):
+def verify(batch,targets,seed,lib,shallow,budgets,*,reorder=None):
     data,info = grammar(shallow,lib)
+    if reorder is not None:
+        data,info = reorder(data,info)
     nodes = np.array([r[1] for r in info])
     slots = np.array([r[2] for r in info])
     definition = sum(map(cost,lib))
