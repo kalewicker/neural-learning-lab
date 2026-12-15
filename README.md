@@ -475,3 +475,25 @@ python3 experiments/e08d.py panel runs/vectors-example runs/panel-e08b-v1 runs/p
 .venv-e03/bin/python tests/audit_e08d.py runs/vectors-example runs/panel-e08b-v1 runs/panel-e08d-v1
 python3 experiments/report_e08d.py runs/panel-e08d-v1 runs/panel-e08d-v1
 ```
+
+## E08e early evidence for retrieval priority
+
+[Registration](docs/e08e-v1.md) · [Results](reports/e08e-v1.md) · [Decision ledger](reports/e08e-decisions.csv)
+
+**Both tests failed.** After four responses the selector chose full priority when exactly one of the 960 additional programs matched the observed first coordinate. On the 22 primary probes where the delayed branches differed, the selector chose the lower query cost 12 times. It averaged 5.70 queries against 5.55 for delayed full. Retention averaged 6.15, above the 6.10 limit. Every chosen branch finished correctly.
+
+Even fitting the best branch per exact match count across the 120 public probes tied always choosing delayed full on total queries. A privileged choice per task reached 5.475 primary queries. An exploratory calculation found that even taking the cheaper search on every primary task would exceed full by 334,093 visits after paying for the separate screen.
+
+This closes the case for tuning this count rule on these tapes. The next useful test is whether disagreement among candidates already evaluated during search can guide a more informative next query. Compare with identical fixed tapes and charge all candidate reads and scoring work. This proposal leaves confirmation closed.
+
+Use audited E08b and E08d panel directories as archives. The selector receives only four input and first-output pairs and the extra candidate ranks. The auditor reconstructs both archived search paths.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e08e.py smoke runs/vectors-example runs/panel-e08b-v1 runs/panel-e08d-v1 runs/smoke-e08e-v1
+.venv-e03/bin/python tests/audit_e08e.py runs/vectors-example runs/panel-e08b-v1 runs/panel-e08d-v1 runs/smoke-e08e-v1
+# Continue only after 4 decisions and 8 branch traces pass.
+python3 experiments/e08e.py panel runs/vectors-example runs/panel-e08b-v1 runs/panel-e08d-v1 runs/panel-e08e-v1
+.venv-e03/bin/python tests/audit_e08e.py runs/vectors-example runs/panel-e08b-v1 runs/panel-e08d-v1 runs/panel-e08e-v1
+python3 experiments/report_e08e.py runs/panel-e08e-v1 runs/panel-e08e-v1
+```
