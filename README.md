@@ -497,3 +497,25 @@ python3 experiments/e08e.py panel runs/vectors-example runs/panel-e08b-v1 runs/p
 .venv-e03/bin/python tests/audit_e08e.py runs/vectors-example runs/panel-e08b-v1 runs/panel-e08d-v1 runs/panel-e08e-v1
 python3 experiments/report_e08e.py runs/panel-e08e-v1 runs/panel-e08e-v1
 ```
+
+## E08f one active query
+
+[Registration](docs/e08f-v1.md) · [Results](reports/e08f-v1.md) · [Decisions](reports/e08f-decisions.csv) · [Searches](reports/e08f-searches.csv) · [Shared lookup](reports/e08f-lookup.csv)
+
+**Both tests failed.** After three observations the hybrid checked up to 128 more candidates per output and chose the fourth input by pairwise disagreement. At block 16 active and fixed each averaged 5.5375 queries on 80 primary probes. Uniform choice averaged 5.4453 across the eight possible moves. Picking the best move in hindsight would have averaged 4.175. Active retention improved against fixed at block 16 but rose from 4.80 to 5.20 queries across active checkpoints, exceeding the 0.25 margin.
+
+An exploratory check found identical scores for all eight inputs on 35 primary probes. Active also trailed uniform on the remaining 45. Even a perfect choice for minimizing search visits could save only 11,106 visits on these full tapes. Selection cost 216,529 visits.
+
+The next useful question is whether an observable stopping rule can convert earlier correct predictions into fewer responses and less work without sacrificing final accuracy. Compare against the existing full tapes and keep private exactness checks outside the learner. This is a development proposal. Confirmation remains closed.
+
+Use the audited E08b panel archive for both runs.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e08f.py smoke runs/vectors-example runs/panel-e08b-v1 runs/smoke-e08f-v1
+.venv-e03/bin/python tests/audit_e08f.py runs/vectors-example runs/panel-e08b-v1 runs/smoke-e08f-v1
+# Require replay of 256 mining tasks, 8 decisions and 64 searches before the panel.
+python3 experiments/e08f.py panel runs/vectors-example runs/panel-e08b-v1 runs/panel-e08f-v1
+.venv-e03/bin/python tests/audit_e08f.py runs/vectors-example runs/panel-e08b-v1 runs/panel-e08f-v1
+python3 experiments/report_e08f.py runs/panel-e08f-v1 runs/panel-e08f-v1
+```
