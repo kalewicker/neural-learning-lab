@@ -453,3 +453,25 @@ python3 experiments/e08c.py panel runs/vectors-example runs/panel-e08b-v1 runs/p
 .venv-e03/bin/python tests/audit_e08c.py runs/vectors-example runs/panel-e08b-v1 runs/panel-e08c-v1
 python3 experiments/report_e08c.py runs/panel-e08c-v1 runs/panel-e08c-v1
 ```
+
+## E08d bounded retrieval priority
+
+[Registration](docs/e08d-v1.md) · [Results](reports/e08d-v1.md) · [Probes](reports/e08d-probes.csv) · [Lookup costs](reports/e08d-lookup.csv)
+
+**Spaced priority failed the combined gate.** The worker retained all 16 blocks of memory and promoted 320 of 1,280 eligible programs at evenly spaced ranks. Deferred programs remained available in ordinary search. Retention averaged 6.00 queries against 5.85 early, within the 0.25 margin. One of the three tasks slowed by the full hybrid returned to its early cost. Two remained slower. Gains on two other tasks helped the average.
+
+On primary tasks spaced priority used 5.925 queries and 16.10 million visits. The full hybrid used 5.5375 and 11.41 million. Spaced required more queries than retrieval alone in all five orders. Promoting the first 320 recovered all three retention regressions but required 6.1125 primary queries. This second policy was a diagnostic control. All 600 assignments finished correctly.
+
+The two fixed policies expose a tradeoff on these development tasks. Before testing another cap, measure whether the observations available at decision time distinguish cases helped by retrieval from those hurt by it. Compare with a privileged per-task choice to quantify the remaining opportunity, and account for any extra search. Confirmation stays closed.
+
+Use the audited E08b panel as the archive for both runs.
+
+```sh
+export PYTHONPATH=src
+python3 experiments/e08d.py smoke runs/vectors-example runs/panel-e08b-v1 runs/smoke-e08d-v1
+.venv-e03/bin/python tests/audit_e08d.py runs/vectors-example runs/panel-e08b-v1 runs/smoke-e08d-v1
+# Continue only after replay verifies 256 mining tasks and 20 probes.
+python3 experiments/e08d.py panel runs/vectors-example runs/panel-e08b-v1 runs/panel-e08d-v1
+.venv-e03/bin/python tests/audit_e08d.py runs/vectors-example runs/panel-e08b-v1 runs/panel-e08d-v1
+python3 experiments/report_e08d.py runs/panel-e08d-v1 runs/panel-e08d-v1
+```
